@@ -1,1 +1,319 @@
+USE reverse_logistics;
+
+SHOW TABLES;
+
+SELECT COUNT(*) AS total_records
+FROM logistics; 
+
+DESCRIBE LOGISTICS;
+
+SELECT GROUP_CONCAT(
+    COLUMN_NAME ORDER BY ORDINAL_POSITION
+    SEPARATOR ', '
+) AS all_columns
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'reverse_logistics'
+AND TABLE_NAME = 'logistics';
+
+SELECT
+    COLUMN_NAME,
+    DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'reverse_logistics'
+AND TABLE_NAME = 'logistics'
+ORDER BY ORDINAL_POSITION;
+
+SELECT COUNT(*) AS total_records
+FROM reverse_logistics;
+
+SELECT
+    COUNT(*) AS Total_Rows,
+    COUNT(DISTINCT Return_Record_ID) AS Unique_Return_IDs,
+    COUNT(*) - COUNT(DISTINCT Return_Record_ID) AS Duplicate_IDs
+FROM Returns_15000_Synthetic;
+
+SELECT
+    SUM(Return_Record_ID IS NULL) AS Missing_Return_ID,
+    SUM(Category IS NULL) AS Missing_Category,
+    SUM(Return_Reason IS NULL) AS Missing_Reason,
+    SUM(Pickup_City IS NULL) AS Missing_City,
+    SUM(Reverse_Shipping_Cost_INR_ASSUMED IS NULL) AS Missing_Freight_Cost
+FROM Returns_15000_Synthetic;
+
+SELECT
+    MIN(Order_Date) AS First_Order_Date,
+    MAX(Order_Date) AS Last_Order_Date,
+    COUNT(DISTINCT Order_Date) AS Active_Dates
+FROM Returns_15000_Synthetic;
+
+
+
+SELECT
+    Return_Reason,
+    COUNT(*) AS Total_Returns
+FROM Returns_15000_Synthetic
+GROUP BY Return_Reason
+ORDER BY Total_Returns DESC;
+
+
+SELECT
+    Category,
+    Return_Reason,
+    COUNT(*) AS Return_Count
+FROM Returns_15000_Synthetic
+GROUP BY Category, Return_Reason
+ORDER BY Return_Count DESC;
+
+SELECT
+    Size,
+    Return_Reason,
+    COUNT(*) AS Return_count
+FROM Returns_15000_Synthetic
+WHERE Return_Reason LIKE '%Size%'
+GROUP BY Size, Return_Reason
+ORDER BY Return_Count DESC;
+
+SELECT
+    Return_Status,
+    COUNT(*) AS Total_Records
+FROM Returns_15000_Synthetic
+GROUP BY Return_Status
+ORDER BY Total_Records DESC;
+
+SELECT
+    Inspection_Result_SIM,
+    COUNT(*) AS Product_Count
+FROM Returns_15000_Synthetic
+GROUP BY Inspection_Result_SIM
+ORDER BY Product_Count DESC;
+
+SELECT
+    Disposition_Path_SIM,
+    COUNT(*) AS Total_Products
+FROM Returns_15000_Synthetic
+GROUP BY Disposition_Path_SIM
+ORDER BY Total_Products DESC;
+
+SELECT
+    Zone,
+    COUNT(*) AS Return_Count,
+    ROUND(SUM(Reverse_Shipping_Cost_INR_ASSUMED), 2) AS Total_Freight_Cost,
+    ROUND(AVG(Reverse_Shipping_Cost_INR_ASSUMED), 2) AS Average_Freight_Cost
+FROM Returns_15000_Synthetic
+GROUP BY Zone
+ORDER BY Total_Freight_Cost DESC;
+
+SELECT
+    Pickup_City,
+    COUNT(*) AS Return_Count,
+    ROUND(SUM(Reverse_Shipping_Cost_INR_ASSUMED), 2) AS Total_Freight_Cost
+FROM Returns_15000_Synthetic
+GROUP BY Pickup_City
+ORDER BY Total_Freight_Cost DESC
+LIMIT 10;
+
+SELECT
+    Disposition_Path_SIM,
+    COUNT(*) AS Product_Count,
+    ROUND(SUM(Potential_Recovery_Value_INR_SIM), 2) AS Total_Recovery_Value,
+    ROUND(AVG(Potential_Recovery_Value_INR_SIM), 2) AS Average_Recovery_Value
+FROM Returns_15000_Synthetic
+GROUP BY Disposition_Path_SIM
+ORDER BY Total_Recovery_Value DESC;
+
+
+USE reverse_logistics;
+
+SELECT COUNT(*) AS QC_Records
+FROM qc_inspection_data;
+
+
+SELECT 'Size Mismatch' AS QC_Check, COUNT(*) AS Failure_Count
+FROM qc_inspection_data
+WHERE Size_Check_Result_SIM = 'Mismatch'
+
+UNION ALL
+
+SELECT 'Barcode Mismatch', COUNT(*)
+FROM qc_inspection_data
+WHERE Barcode_Check_Result_SIM = 'Mismatch'
+
+UNION ALL
+
+SELECT 'Colour Mismatch', COUNT(*)
+FROM qc_inspection_data
+WHERE Colour_Check_Result_SIM = 'Mismatch'
+
+UNION ALL
+
+SELECT 'Visual Damage', COUNT(*)
+FROM qc_inspection_data
+WHERE Visual_Damage_Check_SIM = 'Damage flag'; 
+
+SELECT
+AI_Flag_SIM,
+Human_Verification_Result_SIM,
+COUNT(*) AS Total_Records
+FROM qc_inspection_data
+GROUP BY
+AI_Flag_SIM,
+Human_Verification_Result_SIM
+ORDER BY
+AI_Flag_SIM,
+Human_Verification_Result_SIM;
+
+SELECT
+Genuine_Issue_Type_SIM,
+COUNT(*) AS Unresolved_Issues
+FROM qc_inspection_data
+WHERE Human_Verification_Result_SIM =
+'Confirmed issue'
+AND Corrective_Action_Status_SIM =
+'Not corrected'
+GROUP BY Genuine_Issue_Type_SIM
+ORDER BY Unresolved_Issues DESC;
+
+SELECT
+Category_SIM,
+COUNT(*) AS Total_Orders,
+SUM(
+CASE
+WHEN Corrective_Action_Status_SIM =
+'Corrected before dispatch'
+THEN 1 ELSE 0
+END
+) AS Corrected_Orders,
+ROUND(
+100.0 * SUM(
+CASE
+WHEN Corrective_Action_Status_SIM =
+'Corrected before dispatch'
+THEN 1 ELSE 0
+END
+) / COUNT(*),2
+) AS Correction_Rate_Percent
+FROM qc_inspection_data
+GROUP BY Category_SIM
+ORDER BY Correction_Rate_Percent DESC;
+
+SELECT
+Genuine_Issue_Type_SIM,
+COUNT(*) AS Issue_Count
+FROM qc_pilot_3000
+GROUP BY Genuine_Issue_Type_SIM
+ORDER BY Issue_Count DESC;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
