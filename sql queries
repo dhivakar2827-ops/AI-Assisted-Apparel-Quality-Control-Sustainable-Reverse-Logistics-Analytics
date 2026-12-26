@@ -197,12 +197,12 @@ GROUP BY Category_SIM
 ORDER BY Correction_Rate_Percent DESC;
 
 SELECT
-Genuine_Issue_Type_SIM,
-COUNT(*) AS Issue_Count
-FROM qc_pilot_3000
-GROUP BY Genuine_Issue_Type_SIM
-ORDER BY Issue_Count DESC;
-
+    COUNT(*) AS Total_Records,
+    ROUND(SUM(QC_Cost_INR_ASSUMED), 2) AS Total_QC_Cost,
+    ROUND(AVG(QC_Cost_INR_ASSUMED), 2) AS Average_QC_Cost,
+    SUM(Potential_Return_Avoided_Flag_SIM) AS Returns_Avoided,
+    ROUND(SUM(QC_Cost_INR_ASSUMED) / NULLIF(SUM(Potential_Return_Avoided_Flag_SIM), 0), 2) AS Cost_Per_Avoided_Return
+FROM qc_inspection_data;
 
 
 
